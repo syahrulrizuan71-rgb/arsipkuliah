@@ -129,9 +129,26 @@ class PwaFoundationTest extends TestCase
         $studentResponse->assertSee('id="pwa-theme-color"', false);
         $studentResponse->assertSee('pwa-header-safe', false);
         $studentResponse->assertSee('pwa-safe-y', false);
-        $studentResponse->assertSee('pwa-safe-bottom', false);
+        $studentResponse->assertSee('pwa-main-bottom', false);
+        $studentResponse->assertSee('pwa-bottom-nav', false);
+        $studentResponse->assertSee('data-app-shell', false);
+        $studentResponse->assertSee('data-app-role="student"', false);
+        $studentResponse->assertSee('data-app-main', false);
+        $studentResponse->assertSee('data-app-bottom-nav', false);
+        $studentResponse->assertSee('data-spa-nav-item', false);
+        $studentResponse->assertSee('bottom-nav-surface pointer-events-auto mx-auto grid h-16 max-w-md grid-cols-5 items-center gap-1 rounded-full border p-1.5 backdrop-blur-xl', false);
+        $studentResponse->assertSee('bottom-nav-fab', false);
+        $studentResponse->assertSee('aria-label="Navigasi utama mobile"', false);
+        $studentResponse->assertSee('aria-label="Upload arsip baru"', false);
         $studentResponse->assertSee('pwa-toast-safe', false);
-        $studentResponse->assertSee('arsipCreatePwaInstallBanner', false);
+        $studentResponse->assertDontSee('arsipCreatePwaInstallBanner', false);
+        $studentResponse->assertDontSee('aria-label="Pasang aplikasi ARSIPKULIAH"', false);
+
+        // Global upload modal triggered by bottom nav FAB must work from secondary student pages like Favorit
+        $favoritesResponse = $this->actingAs($student)->get(route('student.favorites.index'));
+        $favoritesResponse->assertOk();
+        $favoritesResponse->assertSee('id="upload-modal-title"', false);
+        $favoritesResponse->assertSee('aria-label="Upload arsip baru"', false);
 
         $adminResponse = $this->actingAs($admin)->get(route('admin.dashboard'));
         $adminResponse->assertOk();
@@ -140,8 +157,49 @@ class PwaFoundationTest extends TestCase
         $adminResponse->assertSee('id="pwa-theme-color"', false);
         $adminResponse->assertSee('pwa-header-safe', false);
         $adminResponse->assertSee('pwa-safe-y', false);
-        $adminResponse->assertSee('pwa-safe-bottom', false);
+        $adminResponse->assertSee('pwa-main-bottom', false);
+        $adminResponse->assertSee('pwa-bottom-nav', false);
+        $adminResponse->assertSee('data-app-shell', false);
+        $adminResponse->assertSee('data-app-role="admin"', false);
+        $adminResponse->assertSee('data-app-main', false);
+        $adminResponse->assertSee('data-app-bottom-nav', false);
+        $adminResponse->assertSee('data-spa-nav-item', false);
+        $adminResponse->assertSee('aria-label="Navigasi utama mobile"', false);
+        $adminResponse->assertSee('Verifikasi');
+        $adminResponse->assertSee('Laporan');
         $adminResponse->assertSee('pwa-toast-safe', false);
-        $adminResponse->assertSee('arsipCreatePwaInstallBanner', false);
+        $adminResponse->assertDontSee('arsipCreatePwaInstallBanner', false);
+        $adminResponse->assertDontSee('aria-label="Pasang aplikasi ARSIPKULIAH"', false);
+
+        $studentAppShell = $this->actingAs($student)
+            ->withHeaders(['X-App-Shell' => '1'])
+            ->get(route('student.archives.index'));
+        $studentAppShell->assertOk();
+        $studentAppShell->assertSee('data-app-shell', false);
+        $studentAppShell->assertSee('data-app-breadcrumb', false);
+        $studentAppShell->assertSee('data-app-main', false);
+        $studentAppShell->assertDontSee('data-app-aside', false);
+        $studentAppShell->assertDontSee('data-app-bottom-nav', false);
+        $studentAppShell->assertDontSee('id="upload-modal-title"', false);
+
+        $adminAppShell = $this->actingAs($admin)
+            ->withHeaders(['X-App-Shell' => '1'])
+            ->get(route('admin.verifications.index'));
+        $adminAppShell->assertOk();
+        $adminAppShell->assertSee('data-app-shell', false);
+        $adminAppShell->assertSee('data-app-breadcrumb', false);
+        $adminAppShell->assertSee('data-app-main', false);
+        $adminAppShell->assertDontSee('data-app-aside', false);
+        $adminAppShell->assertDontSee('data-app-bottom-nav', false);
+
+        $css = (string) file_get_contents(resource_path('css/app.css'));
+        $this->assertStringContainsString('[x-cloak]', $css);
+        $this->assertStringContainsString('@keyframes bottom-nav-pop', $css);
+        $this->assertStringContainsString('@keyframes bottom-nav-pill-in', $css);
+        $this->assertStringContainsString('.bottom-nav-fab', $css);
+        $this->assertStringContainsString('.skeleton-block', $css);
+        $this->assertStringContainsString('@keyframes skeleton-shimmer', $css);
+        $this->assertStringContainsString('.app-top-progress', $css);
+        $this->assertStringContainsString('@keyframes app-main-enter', $css);
     }
 }

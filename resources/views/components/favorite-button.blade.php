@@ -27,6 +27,7 @@
                 const data = await res.json();
                 this.favorited = Boolean(data.favorited);
                 this.$dispatch('notify', { message: data.message, type: 'success' });
+                window.dispatchEvent(new CustomEvent('arsip-invalidate-cache'));
                 if (@js((bool) $reloadOnUnfavorite) && !this.favorited) {
                     window.location.reload();
                 }

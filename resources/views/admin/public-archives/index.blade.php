@@ -377,6 +377,10 @@
                                                 <span class="shrink-0 rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-medium text-amber-700">
                                                     Ditinjau
                                                 </span>
+                                            @else
+                                                <span class="shrink-0 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-medium text-emerald-700">
+                                                    {{ $archive->category?->name ?? 'Publik' }}
+                                                </span>
                                             @endif
                                         </div>
                                         <p class="mt-0.5 truncate text-xs text-neutral-600">
@@ -386,7 +390,7 @@
                                             @endif
                                         </p>
                                         <p class="mt-0.5 truncate text-[11px] text-neutral-400">
-                                            {{ $archive->subject?->name ?? $archive->custom_subject_name }} · {{ $archive->semester?->name }} · {{ \App\Support\ByteFormatter::format($archive->file_size_bytes) }}
+                                            {{ strtoupper($archive->extension) }} · {{ $archive->subject?->name ?? $archive->custom_subject_name }} · {{ $archive->semester?->name }} · {{ \App\Support\ByteFormatter::format($archive->file_size_bytes) }}
                                         </p>
                                     </div>
                                 </div>

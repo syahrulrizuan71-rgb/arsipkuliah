@@ -14,7 +14,13 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
     <body class="min-h-screen overflow-x-clip bg-neutral-50 font-sans text-neutral-900 antialiased">
-        <x-toast />
+        @php
+            $isAppShellRequest = request()->header('X-App-Shell') === '1';
+        @endphp
+
+        @unless ($isAppShellRequest)
+            <x-toast />
+        @endunless
 
         @php
             $admin = $sidebarAdmin ?? auth()->user();
@@ -33,9 +39,14 @@
                 pollUrl: @js(route('admin.notifications.summary')),
                 initialNotif: @js($adminInitialNotif),
             })"
+            data-app-shell
+            data-app-role="admin"
+            @arsip-sync-notif.window="notif = $event.detail || notif"
+            @arsip-close-sidebar.window="sidebarOpen = false"
             class="flex min-h-screen"
         >
-            {{-- Mobile Backdrop --}}
+            @unless ($isAppShellRequest)
+                {{-- Mobile Backdrop --}}
             <div
                 x-show="sidebarOpen"
                 x-transition.opacity
@@ -47,6 +58,7 @@
 
             {{-- Left Admin Sidebar (w-64 expanded / w-20 collapsed, sticky on desktop) --}}
             <aside
+                data-app-aside
                 :class="{
                     'translate-x-0': sidebarOpen,
                     '-translate-x-full': !sidebarOpen,
@@ -89,6 +101,7 @@
 
                 {{-- Admin Menu per DESIGN.md Section 5 --}}
                 <nav
+                    data-app-sidebar-nav
                     :class="sidebarCollapsed ? 'lg:px-3' : ''"
                     class="sidebar-scroll flex-1 space-y-1 overflow-y-auto px-4 py-4"
                 >
@@ -311,23 +324,23 @@
                     </form>
                 </div>
             </aside>
+            @endunless
 
             {{-- Main Content Area --}}
             <div class="flex min-w-0 flex-1 flex-col">
-                <header class="pwa-header-safe sticky top-0 z-20 flex h-14 items-center justify-between gap-2 border-b border-neutral-200 bg-white px-3.5 sm:h-16 sm:px-6 lg:px-8">
-                    <div class="flex min-w-0 items-center gap-2 sm:gap-3">
-                        <button
-                            type="button"
-                            @click="sidebarOpen = true"
-                            class="shrink-0 rounded-lg border border-neutral-200 p-1.5 text-neutral-600 transition hover:bg-neutral-50 sm:p-2 lg:hidden"
-                            aria-label="Buka navigasi"
+                <header data-app-header class="pwa-header-safe sticky top-0 z-20 flex h-14 items-center justify-between gap-2 border-b border-neutral-200 bg-white px-3.5 sm:h-16 sm:px-6 lg:px-8">
+                    <div class="flex min-w-0 items-center gap-2.5 sm:gap-3">
+                        <a
+                            href="{{ route('admin.dashboard') }}"
+                            class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-neutral-200 bg-white p-1.5 shadow-2xs lg:hidden"
+                            aria-label="Ke beranda Admin {{ config('app.name', 'ARSIPKULIAH') }}"
                         >
-                            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <line x1="4" x2="20" y1="12" y2="12" />
-                                <line x1="4" x2="20" y1="6" y2="6" />
-                                <line x1="4" x2="20" y1="18" y2="18" />
-                            </svg>
-                        </button>
+                            <img
+                                src="{{ asset('images/logo-stmik-in.png') }}"
+                                alt="Logo {{ config('app.name', 'ARSIPKULIAH') }}"
+                                class="h-full w-full object-contain"
+                            >
+                        </a>
 
                         <button
                             type="button"
@@ -349,15 +362,16 @@
                             </svg>
                         </button>
 
-                        <div class="truncate text-xs text-neutral-500 sm:text-sm">
+                        <div data-app-breadcrumb class="min-w-0 truncate text-xs font-semibold text-neutral-800 sm:text-sm lg:font-normal lg:text-neutral-500">
                             @yield('breadcrumb', 'Admin · Dashboard')
                         </div>
                     </div>
 
-                    @php
-                        $adminNotifTotal = $pendingVerifications + $pendingReports;
-                    @endphp
-                    <div class="flex shrink-0 items-center gap-1.5 sm:gap-3">
+                    @unless ($isAppShellRequest)
+                        @php
+                            $adminNotifTotal = $pendingVerifications + $pendingReports;
+                        @endphp
+                        <div class="flex shrink-0 items-center gap-1.5 sm:gap-3">
                         <span class="hidden rounded-full border border-neutral-200 bg-neutral-100 px-2.5 py-0.5 text-xs font-medium text-neutral-700 md:inline-flex">
                             STMIK IN Pekanbaru
                         </span>
@@ -528,9 +542,15 @@
                             </div>
                         </div>
                     </div>
+                    @endunless
                 </header>
 
-                <main class="pwa-safe-bottom flex-1 p-3.5 sm:p-6 lg:p-8">
+                <main
+                    id="app-main-content"
+                    data-app-main
+                    data-app-notif="{{ json_encode($adminInitialNotif) }}"
+                    class="pwa-main-bottom flex-1 p-3.5 pb-28 sm:p-6 sm:pb-28 lg:p-8"
+                >
                     @php
                         $adminFirstName = explode(' ', trim((string) ($admin?->name ?? 'Administrator')))[0] ?: 'Administrator';
                         $isDashboardRoute = request()->routeIs('admin.dashboard');
@@ -634,11 +654,9 @@
                     @endphp
 
                     <div class="mx-auto max-w-6xl space-y-4 sm:space-y-6">
-                        <x-pwa-install-banner />
-
                         {{-- Global Dynamic Admin Page Banner (TailwindAdmin BreadcrumbComp / ProfileWelcome style) --}}
-                        <section class="admin-welcome-banner relative overflow-hidden rounded-2xl border px-4 py-4 sm:px-7 sm:py-5">
-                            <div class="relative z-10 flex items-center gap-3.5 sm:pr-36">
+                        <section class="admin-welcome-banner relative flex min-h-22 items-center overflow-hidden rounded-2xl border px-4 py-3.5 sm:min-h-26 sm:px-7 sm:py-5">
+                            <div class="relative z-10 flex w-full items-center gap-3.5 pr-28 sm:pr-36">
                                 @if ($isDashboardRoute)
                                     <span class="welcome-logo-box flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white p-1.5 shadow-xs ring-2 ring-white/80 sm:h-12 sm:w-12 sm:p-2">
                                         <img
@@ -650,13 +668,18 @@
                                 @endif
 
                                 <div class="min-w-0">
-                                    <h1 class="truncate text-base font-semibold tracking-tight text-neutral-900 sm:text-xl">
-                                        {{ $bannerTitle }}
+                                    <h1 class="text-base leading-snug font-semibold tracking-tight text-neutral-900 sm:truncate sm:text-xl">
+                                        @if ($isDashboardRoute)
+                                            <span class="sm:hidden">Halo, {{ $adminFirstName }}!</span>
+                                            <span class="hidden sm:inline">{{ $bannerTitle }}</span>
+                                        @else
+                                            {{ $bannerTitle }}
+                                        @endif
                                     </h1>
 
-                                    <ol class="mt-1 flex flex-wrap items-center gap-y-1 text-xs text-neutral-600" aria-label="Breadcrumb">
+                                    <ol class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-neutral-600" aria-label="Breadcrumb">
                                         @foreach ($bannerTrail as $crumb)
-                                            <li class="inline-flex items-center">
+                                            <li class="inline-flex items-center whitespace-nowrap">
                                                 @if (! empty($crumb['url']) && ! $loop->last)
                                                     <a href="{{ $crumb['url'] }}" class="transition hover:text-neutral-900 hover:underline">
                                                         {{ $crumb['label'] }}
@@ -668,7 +691,7 @@
                                                 @endif
 
                                                 @if (! $loop->last)
-                                                    <span class="mx-2 h-1 w-1 rounded-full bg-neutral-400" aria-hidden="true"></span>
+                                                    <span class="ml-2 h-1 w-1 shrink-0 rounded-full bg-neutral-400" aria-hidden="true"></span>
                                                 @endif
                                             </li>
                                         @endforeach
@@ -677,12 +700,12 @@
                             </div>
 
                             {{-- Right 3D Illustration --}}
-                            <div class="pointer-events-none absolute right-4 bottom-0 hidden select-none sm:block lg:right-8">
+                            <div class="pointer-events-none absolute right-2 bottom-0 flex items-end select-none sm:right-4 lg:right-8">
                                 <img
                                     src="{{ asset('images/admin-welcome.png') }}"
                                     alt=""
                                     aria-hidden="true"
-                                    class="h-24 w-auto object-contain lg:h-26"
+                                    class="h-18 w-auto object-contain object-bottom sm:h-24 lg:h-26"
                                 >
                             </div>
                         </section>
@@ -691,9 +714,19 @@
                     </div>
                 </main>
             </div>
+
+            @unless ($isAppShellRequest)
+                <x-mobile-bottom-nav
+                    role="admin"
+                    :pending-verifications="$pendingVerifications"
+                    :pending-reports="$pendingReports"
+                />
+            @endunless
         </div>
 
-        <x-archive-preview-modal />
-        <x-confirm-modal />
+        @unless ($isAppShellRequest)
+            <x-archive-preview-modal />
+            <x-confirm-modal />
+        @endunless
     </body>
 </html>

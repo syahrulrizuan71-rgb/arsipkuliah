@@ -225,23 +225,47 @@
                             <div class="flex items-start gap-3">
                                 <x-file-icon :extension="$archive->extension" size="h-6 w-6 mt-0.5" />
                                 <div class="min-w-0 flex-1">
-                                    <button
-                                        type="button"
-                                        @click="$dispatch('open-archive-detail', { url: @js(route('student.archives.show', $archive)) })"
-                                        class="block w-full truncate text-left text-sm font-semibold text-neutral-900"
-                                    >
-                                        {{ $archive->title }}
-                                    </button>
+                                    <div class="flex items-start justify-between gap-2">
+                                        <button
+                                            type="button"
+                                            @click="$dispatch('open-archive-detail', { url: @js(route('student.archives.show', $archive)) })"
+                                            class="min-w-0 flex-1 truncate text-left text-sm font-semibold text-neutral-900"
+                                        >
+                                            {{ $archive->title }}
+                                        </button>
+                                        @if ($isOwner)
+                                            <span class="shrink-0 rounded-full border border-neutral-200 bg-neutral-100 px-2 py-0.5 text-[10px] font-medium text-neutral-600">
+                                                Milik Anda
+                                            </span>
+                                        @else
+                                            <span class="shrink-0 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-medium text-emerald-700">
+                                                Publik
+                                            </span>
+                                        @endif
+                                    </div>
                                     <p class="mt-0.5 truncate text-xs text-neutral-600">
                                         {{ $isOwner ? 'Milik Anda' : ($archive->user?->name ?? '-') }} · {{ $archive->subject?->name ?? $archive->custom_subject_name }}
                                     </p>
                                     <p class="mt-0.5 text-[11px] text-neutral-400">
-                                        {{ \App\Support\ByteFormatter::format($archive->file_size_bytes) }} · {{ $archive->created_at?->format('d M Y') }}
+                                        {{ strtoupper($archive->extension) }} · {{ \App\Support\ByteFormatter::format($archive->file_size_bytes) }} · {{ $archive->created_at?->format('d M Y') }}
                                     </p>
                                 </div>
                             </div>
 
-                            <div class="flex items-center justify-between gap-2 border-t border-neutral-100 pt-2.5 text-xs">
+                            <div
+                                x-data="{
+                                    menuOpen: false,
+                                    async copyLink(url) {
+                                        const ok = await window.arsipCopyText(url);
+                                        this.$dispatch('notify', ok
+                                            ? { message: 'Link arsip berhasil disalin' }
+                                            : { message: 'Gagal menyalin link arsip.', type: 'error' }
+                                        );
+                                        this.menuOpen = false;
+                                    }
+                                }"
+                                class="relative flex items-center justify-between gap-2 border-t border-neutral-100 pt-2.5 text-xs"
+                            >
                                 <div class="flex items-center gap-1.5">
                                     <x-favorite-button
                                         :url="route('student.archives.favorite.toggle', $archive)"
@@ -262,7 +286,60 @@
                                         >
                                             Unduh
                                         </a>
+                                    @else
+                                        <span class="rounded-md border border-neutral-200 bg-neutral-50 px-2 py-1 text-[11px] font-medium text-neutral-400">
+                                            Lihat saja
+                                        </span>
                                     @endif
+                                </div>
+
+                                <button
+                                    type="button"
+                                    @click="menuOpen = !menuOpen"
+                                    @click.outside="menuOpen = false"
+                                    class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-neutral-200 bg-white text-neutral-600 transition hover:bg-neutral-50 hover:text-neutral-900"
+                                    aria-label="Menu aksi arsip favorit"
+                                >
+                                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <circle cx="12" cy="12" r="1" />
+                                        <circle cx="19" cy="12" r="1" />
+                                        <circle cx="5" cy="12" r="1" />
+                                    </svg>
+                                </button>
+
+                                <div
+                                    x-show="menuOpen"
+                                    x-transition
+                                    style="display: none;"
+                                    @class([
+                                        'absolute right-0 z-30 w-44 rounded-xl border border-neutral-200 bg-white p-1.5 text-left shadow-lg',
+                                        'top-full mt-1.5' => $loop->first && $archives->count() === 1,
+                                        'bottom-full mb-1.5' => ! ($loop->first && $archives->count() === 1),
+                                    ])
+                                >
+                                    <button
+                                        type="button"
+                                        @click="menuOpen = false; $dispatch('open-archive-detail', { url: @js(route('student.archives.show', $archive)) })"
+                                        class="flex w-full items-center rounded-lg px-3 py-1.5 text-xs font-medium text-neutral-700 hover:bg-neutral-100"
+                                    >
+                                        Lihat Detail
+                                    </button>
+                                    <button
+                                        type="button"
+                                        @click="copyLink(@js(route('student.archives.show', $archive)))"
+                                        class="flex w-full items-center rounded-lg px-3 py-1.5 text-xs font-medium text-neutral-700 hover:bg-neutral-100"
+                                    >
+                                        Salin Link
+                                    </button>
+                                    @can('report', $archive)
+                                        <button
+                                            type="button"
+                                            @click="menuOpen = false; $dispatch('open-report-modal', { url: @js(route('student.archives.report', $archive)), title: @js($archive->title) })"
+                                            class="flex w-full items-center rounded-lg px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50"
+                                        >
+                                            Laporkan Arsip
+                                        </button>
+                                    @endcan
                                 </div>
                             </div>
                         </div>

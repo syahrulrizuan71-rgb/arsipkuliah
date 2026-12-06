@@ -548,6 +548,5 @@
         </div>
     </div>
 
-    <x-upload-archive-modal :categories="$categories" :subjects="$subjects" :semesters="$semesters" />
     <x-archive-slide-over />
 @endsection

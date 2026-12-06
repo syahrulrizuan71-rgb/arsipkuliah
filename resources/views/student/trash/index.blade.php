@@ -175,43 +175,49 @@
                             $formattedSize = \App\Support\ByteFormatter::format($archive->file_size_bytes);
                             $isLocked = $archive->moderation_status === \App\Enums\ModerationStatus::UnderReview;
                         @endphp
-                        <div class="space-y-3 p-4">
+                        <div class="space-y-3 p-3.5 sm:p-4">
                             <div class="flex items-start gap-3">
-                                <x-file-icon :extension="$archive->extension" size="h-5 w-5 mt-0.5" />
+                                <x-file-icon :extension="$archive->extension" size="h-6 w-6 mt-0.5" />
                                 <div class="min-w-0 flex-1">
-                                    <p class="truncate text-sm font-medium text-neutral-900">{{ $archive->title }}</p>
-                                    <p class="mt-0.5 truncate text-xs text-neutral-500">
+                                    <div class="flex items-start justify-between gap-2">
+                                        <p class="min-w-0 flex-1 truncate text-sm font-semibold text-neutral-900">{{ $archive->title }}</p>
+                                        <span @class([
+                                            'shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-medium',
+                                            'border-red-200 bg-red-50 text-red-700' => $remainingDays <= 3,
+                                            'border-neutral-200 bg-neutral-100 text-neutral-600' => $remainingDays > 3,
+                                        ])>
+                                            {{ $remainingDays > 0 ? "Sisa {$remainingDays} hr" : 'Segera dihapus' }}
+                                        </span>
+                                    </div>
+                                    <p class="mt-0.5 truncate text-xs text-neutral-600">
                                         {{ $archive->subject?->name ?? $archive->custom_subject_name ?? '-' }} · {{ $archive->category?->name ?? '-' }}
                                     </p>
-                                    <p class="mt-1 text-xs text-neutral-500">
-                                        {{ $formattedSize }} ·
-                                        <span @class(['font-medium text-red-600' => $remainingDays <= 3])>
-                                            {{ $remainingDays > 0 ? "Tersisa {$remainingDays} hari" : 'Segera dihapus otomatis' }}
-                                        </span>
+                                    <p class="mt-0.5 text-[11px] text-neutral-400">
+                                        {{ strtoupper($archive->extension) }} · {{ $formattedSize }}
                                     </p>
                                 </div>
                             </div>
 
-                            <div class="flex flex-wrap items-center gap-2 pl-8">
-                                <form method="POST" action="{{ route('student.trash.restore', $archive) }}">
+                            <div class="grid grid-cols-2 gap-2 border-t border-neutral-100 pt-2.5 text-xs">
+                                <form method="POST" action="{{ route('student.trash.restore', $archive) }}" class="w-full">
                                     @csrf
                                     <button
                                         type="submit"
-                                        class="rounded-lg border border-neutral-200 bg-white px-3 py-1.5 text-xs font-medium text-neutral-700"
+                                        class="inline-flex w-full items-center justify-center rounded-lg border border-neutral-200 bg-white px-3 py-1.5 text-xs font-medium text-neutral-700 transition hover:bg-neutral-50 hover:text-neutral-900"
                                     >
                                         Pulihkan
                                     </button>
                                 </form>
 
                                 @if ($isLocked)
-                                    <span class="rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-medium text-amber-700">
+                                    <span class="inline-flex w-full items-center justify-center rounded-lg border border-amber-200 bg-amber-50 px-3 py-1.5 text-[11px] font-medium text-amber-700">
                                         Ditinjau Admin
                                     </span>
                                 @else
                                     <button
                                         type="button"
                                         @click="openDeleteModal(@js(route('student.trash.force-delete', $archive)), @js($archive->title), @js($formattedSize))"
-                                        class="rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-medium text-red-700"
+                                        class="inline-flex w-full items-center justify-center rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-medium text-red-700 transition hover:opacity-90"
                                     >
                                         Hapus Permanen
                                     </button>

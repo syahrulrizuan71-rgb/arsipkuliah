@@ -32,10 +32,13 @@ class AuthAndMiddlewareTest extends TestCase
         StorageQuota::create(['user_id' => $student->id]);
 
         // Login with email
-        $this->post(route('login.store'), [
+        $this->followingRedirects()->post(route('login.store'), [
             'identifier' => 'andi@stmik.ac.id',
             'password' => 'secret123',
-        ])->assertRedirect(route('student.dashboard'));
+        ])
+            ->assertOk()
+            ->assertSee("Selamat datang, {$student->name}!", false)
+            ->assertSee('fixed top-4 right-4 left-4', false);
 
         $this->assertAuthenticatedAs($student);
         $this->assertDatabaseHas('activity_logs', [
@@ -44,7 +47,10 @@ class AuthAndMiddlewareTest extends TestCase
         ]);
 
         // Logout
-        $this->post(route('logout'))->assertRedirect(route('login'));
+        $this->followingRedirects()->post(route('logout'))
+            ->assertOk()
+            ->assertSee('Anda telah berhasil keluar.', false)
+            ->assertSee('fixed top-4 right-4 left-4', false);
         $this->assertGuest();
         $this->assertDatabaseHas('activity_logs', [
             'user_id' => $student->id,
@@ -70,7 +76,9 @@ class AuthAndMiddlewareTest extends TestCase
         $this->post(route('login.store'), [
             'identifier' => 'admin@arsipkuliah.test',
             'password' => 'password',
-        ])->assertRedirect(route('admin.dashboard'));
+        ])
+            ->assertRedirect(route('admin.dashboard'))
+            ->assertSessionHas('success', "Selamat datang, {$admin->name}!");
 
         $this->assertAuthenticatedAs($admin);
     }

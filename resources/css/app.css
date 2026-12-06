@@ -10,6 +10,11 @@
         'Segoe UI Symbol', 'Noto Color Emoji';
 }
 
+/* Hide Alpine.js x-cloak elements immediately before JS finishes booting */
+[x-cloak] {
+    display: none !important;
+}
+
 /* =========================================================================
    TailwindAdmin Unified Color System (Light Mode)
    Primary: #5d87ff | Secondary: #49beff | Dark Ink: #1c2536 / #2a3547
@@ -197,7 +202,7 @@ html.dark .sidebar-storage-card {
 
 .toast-progress-bar {
     transform-origin: left center;
-    animation: toast-countdown 3.8s linear forwards;
+    animation: toast-countdown 4.5s linear forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -617,6 +622,193 @@ html.dark .sidebar-link-active svg {
     }
 }
 
+/* Mobile Bottom Navigation Bar — Floating Glass App Shell + Spring Micro-Interactions */
+@keyframes bottom-nav-pop {
+    0% {
+        transform: scale(0.84) translateY(2px);
+    }
+    55% {
+        transform: scale(1.12) translateY(-1px);
+    }
+    100% {
+        transform: scale(1) translateY(0);
+    }
+}
+
+@keyframes bottom-nav-pill-in {
+    0% {
+        opacity: 0.45;
+        transform: scaleX(0.55);
+    }
+    100% {
+        opacity: 1;
+        transform: scaleX(1);
+    }
+}
+
+@keyframes bottom-nav-badge-ring {
+    0% {
+        transform: scale(1);
+        opacity: 0.7;
+    }
+    75%,
+    100% {
+        transform: scale(1.75);
+        opacity: 0;
+    }
+}
+
+.bottom-nav-surface {
+    background-color: rgba(255, 255, 255, 0.88);
+    border-color: rgba(223, 229, 239, 0.9);
+    box-shadow: 0 10px 30px -8px rgba(28, 37, 54, 0.16);
+}
+
+html.dark .bottom-nav-surface {
+    background-color: rgba(28, 37, 54, 0.88);
+    border-color: rgba(75, 93, 125, 0.45);
+    box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.55);
+}
+
+.bottom-nav-item {
+    transition:
+        color 180ms ease,
+        background-color 220ms ease,
+        transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.bottom-nav-icon-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.bottom-nav-item:active .bottom-nav-icon-pill {
+    transform: scale(0.86);
+}
+
+.bottom-nav-active,
+.bottom-nav-item[aria-expanded='true'] {
+    color: #5d87ff;
+    background-color: rgba(93, 135, 255, 0.13);
+    animation: bottom-nav-pill-in 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html.dark .bottom-nav-active,
+html.dark .bottom-nav-item[aria-expanded='true'] {
+    color: #8caeff;
+    background-color: rgba(93, 135, 255, 0.22);
+}
+
+.bottom-nav-active .bottom-nav-icon-pill svg {
+    fill: rgba(93, 135, 255, 0.18);
+    animation: bottom-nav-pop 380ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.bottom-nav-fab {
+    background-image: linear-gradient(135deg, #5d87ff 0%, #49beff 100%);
+    box-shadow: 0 6px 16px -3px rgba(93, 135, 255, 0.55);
+    transition:
+        transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1),
+        box-shadow 220ms ease,
+        filter 180ms ease;
+}
+
+.bottom-nav-fab:hover {
+    filter: brightness(1.04);
+    box-shadow: 0 10px 24px -4px rgba(93, 135, 255, 0.68);
+}
+
+.bottom-nav-fab:active {
+    transform: scale(0.9);
+}
+
+.bottom-nav-badge-pulse::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 9999px;
+    background-color: rgba(245, 158, 11, 0.55);
+    animation: bottom-nav-badge-ring 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
+    z-index: -1;
+}
+
+.pwa-bottom-nav {
+    padding-bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bottom-nav-item,
+    .bottom-nav-icon-pill,
+    .bottom-nav-fab,
+    .bottom-nav-active .bottom-nav-icon-pill,
+    .bottom-nav-active .bottom-nav-icon-pill svg,
+    .bottom-nav-badge-pulse::after,
+    .app-top-progress,
+    .app-main-enter,
+    .skeleton-block {
+        animation: none;
+        transition: none;
+    }
+
+    .bottom-nav-item:active .bottom-nav-icon-pill,
+    .bottom-nav-fab:active {
+        transform: none;
+    }
+}
+
+/* App Shell Top Slim Progress Bar & Smooth Content Entrance */
+.app-top-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 80;
+    height: 2.5px;
+    background-image: linear-gradient(90deg, #5d87ff 0%, #49beff 100%);
+    transform-origin: left center;
+    transform: scaleX(0);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
+}
+
+@keyframes app-main-enter {
+    from {
+        opacity: 0.72;
+        transform: translateY(4px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.app-main-enter {
+    animation: app-main-enter 190ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes skeleton-shimmer {
+    0% {
+        background-position: 200% 0;
+    }
+    100% {
+        background-position: -200% 0;
+    }
+}
+
+.skeleton-block {
+    background: linear-gradient(90deg, #eef2f9 25%, #f8fafc 50%, #eef2f9 75%);
+    background-size: 200% 100%;
+    animation: skeleton-shimmer 1.25s ease-in-out infinite;
+}
+
+html.dark .skeleton-block {
+    background: linear-gradient(90deg, #253249 25%, #30405c 50%, #253249 75%);
+    background-size: 200% 100%;
+}
+
 /* PWA Standalone Safe Areas (notch/punch-hole & bottom gesture bar on ~6.78" screens) */
 @media (display-mode: standalone) {
     .pwa-safe-top {
@@ -639,16 +831,18 @@ html.dark .sidebar-link-active svg {
     }
 
     .pwa-toast-safe {
-        bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+        top: calc(1rem + env(safe-area-inset-top, 0px));
+    }
+
+    @media (max-width: 1023px) {
+        .pwa-main-bottom {
+            padding-bottom: calc(7rem + env(safe-area-inset-bottom, 0px));
+        }
     }
 
     @media (min-width: 640px) {
         .pwa-header-safe {
             min-height: calc(4rem + env(safe-area-inset-top, 0px));
-        }
-
-        .pwa-toast-safe {
-            bottom: auto;
         }
     }
 }

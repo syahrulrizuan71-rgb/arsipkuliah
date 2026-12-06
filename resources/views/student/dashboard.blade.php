@@ -292,7 +292,20 @@
                                 </div>
                             </div>
 
-                            <div class="flex items-center justify-between gap-2 border-t border-neutral-100 pt-2.5 text-xs">
+                            <div
+                                x-data="{
+                                    menuOpen: false,
+                                    async copyLink(url) {
+                                        const ok = await window.arsipCopyText(url);
+                                        this.$dispatch('notify', ok
+                                            ? { message: 'Link arsip berhasil disalin' }
+                                            : { message: 'Gagal menyalin link arsip.', type: 'error' }
+                                        );
+                                        this.menuOpen = false;
+                                    }
+                                }"
+                                class="relative flex items-center justify-between gap-2 border-t border-neutral-100 pt-2.5 text-xs"
+                            >
                                 <div class="flex items-center gap-1.5">
                                     <x-favorite-button
                                         :url="route('student.archives.favorite.toggle', $archive)"
@@ -312,6 +325,70 @@
                                         Unduh
                                     </a>
                                 </div>
+
+                                <button
+                                    type="button"
+                                    @click="menuOpen = !menuOpen"
+                                    @click.outside="menuOpen = false"
+                                    class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-neutral-200 bg-white text-neutral-600 transition hover:bg-neutral-50 hover:text-neutral-900"
+                                    aria-label="Menu aksi arsip"
+                                >
+                                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <circle cx="12" cy="12" r="1" />
+                                        <circle cx="19" cy="12" r="1" />
+                                        <circle cx="5" cy="12" r="1" />
+                                    </svg>
+                                </button>
+
+                                <div
+                                    x-show="menuOpen"
+                                    x-transition
+                                    style="display: none;"
+                                    @class([
+                                        'absolute right-0 z-30 w-44 rounded-xl border border-neutral-200 bg-white p-1.5 text-left shadow-lg',
+                                        'top-full mt-1.5' => $loop->first && $tableArchives->count() === 1,
+                                        'bottom-full mb-1.5' => ! ($loop->first && $tableArchives->count() === 1),
+                                    ])
+                                >
+                                    <button
+                                        type="button"
+                                        @click="menuOpen = false; $dispatch('open-archive-detail', { url: @js(route('student.archives.show', $archive)) })"
+                                        class="flex w-full items-center rounded-lg px-3 py-1.5 text-xs font-medium text-neutral-700 hover:bg-neutral-100"
+                                    >
+                                        Lihat Detail
+                                    </button>
+                                    <button
+                                        type="button"
+                                        @click="copyLink(@js(route('student.archives.show', $archive)))"
+                                        class="flex w-full items-center rounded-lg px-3 py-1.5 text-xs font-medium text-neutral-700 hover:bg-neutral-100"
+                                    >
+                                        Salin Link
+                                    </button>
+                                    @can('update', $archive)
+                                        <a
+                                            href="{{ route('student.archives.edit', $archive) }}"
+                                            class="flex w-full items-center rounded-lg px-3 py-1.5 text-xs font-medium text-neutral-700 hover:bg-neutral-100"
+                                        >
+                                            Edit / Ganti File
+                                        </a>
+                                    @endcan
+                                    @can('delete', $archive)
+                                        <button
+                                            type="button"
+                                            @click="menuOpen = false; $dispatch('open-confirm-modal', {
+                                                title: 'Pindahkan Arsip ke Sampah?',
+                                                message: 'Arsip ini akan dipindahkan ke Sampah dan masih bisa dipulihkan dalam 30 hari sebelum terhapus permanen.',
+                                                itemLabel: @js($archive->title),
+                                                confirmText: 'Pindahkan ke Sampah',
+                                                action: @js(route('student.archives.destroy', $archive)),
+                                                method: 'DELETE'
+                                            })"
+                                            class="flex w-full items-center rounded-lg px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50"
+                                        >
+                                            Hapus ke Sampah
+                                        </button>
+                                    @endcan
+                                </div>
                             </div>
                         </div>
                     @endforeach
@@ -321,6 +398,5 @@
         </section>
     </div>
 
-    <x-upload-archive-modal :categories="$categories" :subjects="$subjects" :semesters="$semesters" />
     <x-archive-slide-over />
 @endsection

@@ -26,21 +26,21 @@
         },
         scheduleHide() {
             clearTimeout(this.timer);
-            this.timer = setTimeout(() => { this.show = false; }, 3800);
+            this.timer = setTimeout(() => { this.show = false; }, 4500);
         }
     }"
     @notify.window="notify($event.detail)"
     x-show="show"
     x-transition:enter="transition ease-out duration-200"
-    x-transition:enter-start="opacity-0 translate-y-2 sm:-translate-y-2"
+    x-transition:enter-start="opacity-0 -translate-y-2"
     x-transition:enter-end="opacity-100 translate-y-0"
     x-transition:leave="transition ease-in duration-150"
     x-transition:leave-start="opacity-100 translate-y-0"
-    x-transition:leave-end="opacity-0 translate-y-2 sm:-translate-y-2"
+    x-transition:leave-end="opacity-0 -translate-y-2"
     style="display: none;"
     role="status"
     aria-live="polite"
-    class="pwa-toast-safe fixed right-4 bottom-4 left-4 z-70 sm:top-4 sm:right-4 sm:bottom-auto sm:left-auto sm:w-full sm:max-w-sm"
+    class="pwa-toast-safe fixed top-4 right-4 left-4 z-70 sm:right-4 sm:left-auto sm:w-full sm:max-w-sm"
 >
     <div
         :class="type === 'error' ? 'border-red-200' : (type === 'info' ? 'border-indigo-200' : 'border-emerald-200')"
@@ -87,7 +87,7 @@
             </svg>
         </button>
 
-        {{-- 3.8s auto-dismiss countdown progress line --}}
+        {{-- 4.5s auto-dismiss countdown progress line --}}
         <template x-if="show">
             <span
                 :key="progressKey"

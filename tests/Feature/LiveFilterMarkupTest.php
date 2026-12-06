@@ -105,5 +105,38 @@ class LiveFilterMarkupTest extends TestCase
         $adminPage->assertSee('data-live-filter-link', false);
         $adminPage->assertSee('data-live-search-form', false);
         $adminPage->assertSee('data-live-search-results', false);
+        $adminPage->assertSee('Salin Link');
+
+        // Verify balanced mobile card actions across Dashboard, Favorit, Trash, and Master Data
+        $studentDashboard = $this->actingAs($student)->get(route('student.dashboard'));
+        $studentDashboard->assertOk();
+        $studentDashboard->assertSee('aria-label="Menu aksi arsip"', false);
+        $studentDashboard->assertSee('flex-col items-start gap-2.5 pr-28 sm:flex-row', false);
+        $studentDashboard->assertSee('max-h-18 w-auto object-contain object-bottom sm:max-h-full', false);
+
+        $student->favorites()->create(['archive_id' => $archiveId = Archive::firstOrFail()->id]);
+        $favoritesPage = $this->actingAs($student)->get(route('student.favorites.index'));
+        $favoritesPage->assertOk();
+        $favoritesPage->assertSee('aria-label="Menu aksi arsip favorit"', false);
+        $favoritesPage->assertSee('Milik Anda');
+        $favoritesPage->assertSee('pr-28', false);
+        $favoritesPage->assertSee('max-h-18 w-auto object-contain object-bottom sm:max-h-full', false);
+
+        Archive::findOrFail($archiveId)->delete();
+        $trashPage = $this->actingAs($student)->get(route('student.trash.index'));
+        $trashPage->assertOk();
+        $trashPage->assertSee('grid grid-cols-2 gap-2 border-t border-neutral-100 pt-2.5 text-xs', false);
+
+        foreach (['categories', 'subjects', 'semesters'] as $tab) {
+            $masterPage = $this->actingAs($admin)->get(route('admin.master-data.index', ['tab' => $tab]));
+            $masterPage->assertOk();
+            $masterPage->assertSee('flex flex-wrap items-center gap-2', false);
+            $masterPage->assertSee('h-18 w-auto object-contain object-bottom sm:h-24 lg:h-26', false);
+        }
+
+        $adminDashboard = $this->actingAs($admin)->get(route('admin.dashboard'));
+        $adminDashboard->assertOk();
+        $adminDashboard->assertSee('Halo,', false);
+        $adminDashboard->assertSee('Selamat datang,', false);
     }
 }

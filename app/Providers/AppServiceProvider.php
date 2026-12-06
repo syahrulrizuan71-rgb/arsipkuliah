@@ -3,6 +3,9 @@
 namespace App\Providers;
 
 use App\Models\Archive;
+use App\Models\Category;
+use App\Models\Semester;
+use App\Models\Subject;
 use App\Models\User;
 use App\Policies\ArchivePolicy;
 use App\Services\NotificationSummaryService;
@@ -51,11 +54,15 @@ class AppServiceProvider extends ServiceProvider
                 : null;
             $summary = $quotaService->summarize($user?->storageQuota);
             $notifSummary = $notificationSummary->forStudent($user);
+            $isAppShell = request()->header('X-App-Shell') === '1';
 
             $view->with([
                 'sidebarUser' => $user,
                 'sidebarUnreadReportRepliesCount' => $notifSummary['unread_replies_count'],
                 'studentNotifSummary' => $notifSummary,
+                'uploadCategories' => $isAppShell ? collect() : Category::where('is_active', true)->orderBy('sort_order')->get(),
+                'uploadSubjects' => $isAppShell ? collect() : Subject::where('is_active', true)->orderBy('name')->get(),
+                'uploadSemesters' => $isAppShell ? collect() : Semester::where('is_active', true)->orderBy('order_number')->get(),
                 'sidebarQuota' => [
                     'used_bytes' => $summary['used_bytes'],
                     'quota_bytes' => $summary['quota_bytes'],

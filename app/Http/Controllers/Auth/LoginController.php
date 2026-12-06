@@ -59,15 +59,23 @@ class LoginController extends Controller
             request: $request,
         );
 
+        $welcomeMessage = "Selamat datang, {$user->name}!";
+
         if ($user->isAdmin()) {
-            return redirect()->intended(route('admin.dashboard'));
+            return redirect()
+                ->intended(route('admin.dashboard'))
+                ->with('success', $welcomeMessage);
         }
 
         if ($user->isActive()) {
-            return redirect()->intended(route('student.dashboard'));
+            return redirect()
+                ->intended(route('student.dashboard'))
+                ->with('success', $welcomeMessage);
         }
 
-        return redirect()->route('verification.notice');
+        return redirect()
+            ->route('verification.notice')
+            ->with('success', $welcomeMessage);
     }
 
     private function findUserByIdentifier(string $identifier): ?User
