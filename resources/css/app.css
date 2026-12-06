@@ -1,0 +1,654 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+
+@theme {
+    --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+        'Segoe UI Symbol', 'Noto Color Emoji';
+}
+
+/* =========================================================================
+   TailwindAdmin Unified Color System (Light Mode)
+   Primary: #5d87ff | Secondary: #49beff | Dark Ink: #1c2536 / #2a3547
+   Muted Text: #5a6a85 | Border: #dfe5ef
+   ========================================================================= */
+:root {
+    --ta-primary: #5d87ff;
+    --ta-primary-hover: #4a73e8;
+    --ta-secondary: #49beff;
+    --ta-dark: #1c2536;
+    --ta-border: #dfe5ef;
+}
+
+body,
+.bg-neutral-50 {
+    background-color: #f8fafc;
+}
+
+.bg-neutral-50\/70 {
+    background-color: rgba(248, 250, 252, 0.8);
+}
+
+.bg-neutral-100 {
+    background-color: #eef2f9;
+}
+
+.bg-neutral-100\/80 {
+    background-color: rgba(238, 242, 249, 0.85);
+}
+
+.bg-neutral-200 {
+    background-color: #dfe5ef;
+}
+
+.bg-neutral-900:not(.auth-panel-pattern) {
+    background-color: #5d87ff;
+    color: #ffffff;
+}
+
+.hover\:bg-neutral-800:hover:not(.auth-panel-pattern) {
+    background-color: #4a73e8;
+}
+
+.auth-panel-pattern.bg-neutral-900 {
+    background-color: #1c2536;
+    background-image:
+        radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px),
+        linear-gradient(155deg, #1c2536 0%, #1a2744 60%, #213663 100%);
+    background-size: 20px 20px, 100% 100%;
+}
+
+.hover\:bg-neutral-50:hover,
+.hover\:bg-neutral-50\/70:hover {
+    background-color: #f4f7fc;
+}
+
+.hover\:bg-neutral-100:hover,
+.hover\:bg-neutral-100\/60:hover,
+.hover\:bg-neutral-100\/80:hover {
+    background-color: rgba(93, 135, 255, 0.09);
+}
+
+.border-neutral-200,
+.divide-neutral-200 > :not(:last-child) {
+    border-color: #dfe5ef;
+}
+
+.border-neutral-100,
+.divide-neutral-100 > :not(:last-child) {
+    border-color: #ebf0f7;
+}
+
+.border-neutral-300 {
+    border-color: #cbd5e4;
+}
+
+.border-neutral-900 {
+    border-color: #5d87ff;
+}
+
+.focus\:border-neutral-900:focus {
+    border-color: #5d87ff;
+}
+
+.focus\:ring-neutral-900:focus {
+    --tw-ring-color: #5d87ff;
+}
+
+.text-neutral-900 {
+    color: #1c2536;
+}
+
+.text-neutral-800 {
+    color: #2a3547;
+}
+
+.text-neutral-700 {
+    color: #3a475c;
+}
+
+.text-neutral-600 {
+    color: #5a6a85;
+}
+
+.text-neutral-500 {
+    color: #6c7c96;
+}
+
+.text-neutral-400 {
+    color: #8c9bb3;
+}
+
+.hover\:text-neutral-900:hover,
+.group:hover .group-hover\:text-neutral-900 {
+    color: #5d87ff;
+}
+
+.hover\:text-neutral-700:hover,
+.group:hover .group-hover\:text-neutral-700 {
+    color: #2a3547;
+}
+
+/* Welcome & Page Header Banner (TailwindAdmin --lightsecondary tint) */
+.admin-welcome-banner {
+    background: linear-gradient(135deg, rgba(93, 135, 255, 0.12) 0%, rgba(73, 190, 255, 0.14) 100%);
+    border-color: rgba(93, 135, 255, 0.2);
+}
+
+/* Student Sidebar Storage Card (TailwindAdmin soft-blue bottom widget) */
+.sidebar-storage-card {
+    background: linear-gradient(145deg, rgba(93, 135, 255, 0.1) 0%, rgba(73, 190, 255, 0.13) 100%);
+    border-color: rgba(93, 135, 255, 0.2);
+}
+
+html.dark .sidebar-storage-card {
+    background: linear-gradient(145deg, rgba(93, 135, 255, 0.16) 0%, rgba(73, 190, 255, 0.12) 100%);
+    border-color: rgba(93, 135, 255, 0.28);
+}
+
+/* Subtle Thin Sidebar Scrollbar */
+.sidebar-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+}
+
+.sidebar-scroll:hover {
+    scrollbar-color: rgba(140, 155, 179, 0.35) transparent;
+}
+
+.sidebar-scroll::-webkit-scrollbar {
+    width: 4px;
+}
+
+.sidebar-scroll::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.sidebar-scroll::-webkit-scrollbar-thumb {
+    background-color: transparent;
+    border-radius: 9999px;
+}
+
+.sidebar-scroll:hover::-webkit-scrollbar-thumb {
+    background-color: rgba(140, 155, 179, 0.4);
+}
+
+/* Hide scrollbars cleanly on horizontal pill bars (mobile swipe rows) */
+.no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+
+@keyframes toast-countdown {
+    from {
+        transform: scaleX(1);
+    }
+    to {
+        transform: scaleX(0);
+    }
+}
+
+.toast-progress-bar {
+    transform-origin: left center;
+    animation: toast-countdown 3.8s linear forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .toast-progress-bar {
+        animation: none;
+    }
+}
+
+/* Word (.docx) Client Preview Document Typography */
+.docx-preview-body {
+    color: #1c2536;
+    font-size: 0.9375rem;
+    line-height: 1.7;
+    word-break: break-word;
+}
+
+.docx-preview-body h1,
+.docx-preview-body h2,
+.docx-preview-body h3,
+.docx-preview-body h4 {
+    color: #1c2536;
+    font-weight: 600;
+    line-height: 1.35;
+    margin-top: 1.25em;
+    margin-bottom: 0.5em;
+}
+
+.docx-preview-body h1 { font-size: 1.5rem; }
+.docx-preview-body h2 { font-size: 1.25rem; }
+.docx-preview-body h3 { font-size: 1.0625rem; }
+
+.docx-preview-body p {
+    margin-bottom: 0.75em;
+}
+
+.docx-preview-body ul,
+.docx-preview-body ol {
+    margin: 0.5em 0 0.9em 1.5rem;
+}
+
+.docx-preview-body ul { list-style-type: disc; }
+.docx-preview-body ol { list-style-type: decimal; }
+.docx-preview-body li { margin-bottom: 0.25em; }
+
+.docx-preview-body table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1rem 0;
+    font-size: 0.85rem;
+}
+
+.docx-preview-body th,
+.docx-preview-body td {
+    border: 1px solid #dfe5ef;
+    padding: 0.45rem 0.65rem;
+    text-align: left;
+    vertical-align: top;
+}
+
+.docx-preview-body th {
+    background-color: #f4f7fc;
+    font-weight: 600;
+}
+
+.docx-preview-body img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 0.5rem;
+    margin: 0.75rem 0;
+}
+
+.docx-preview-body a {
+    color: #5d87ff;
+    text-decoration: underline;
+}
+
+html.dark .docx-preview-body {
+    color: #e6ecf5;
+}
+
+html.dark .docx-preview-body h1,
+html.dark .docx-preview-body h2,
+html.dark .docx-preview-body h3,
+html.dark .docx-preview-body h4 {
+    color: #ffffff;
+}
+
+html.dark .docx-preview-body th,
+html.dark .docx-preview-body td {
+    border-color: #333f55;
+}
+
+html.dark .docx-preview-body th {
+    background-color: #253249;
+}
+
+/* =========================================================================
+   TailwindAdmin Unified Color System (Dark Mode)
+   Canvas: #172030 | Card/Sidebar: #1c2536 | Muted: #2a3851 | Border: #333f55
+   ========================================================================= */
+html.dark {
+    color-scheme: dark;
+}
+
+html.dark body,
+html.dark .bg-neutral-50 {
+    background-color: #172030;
+}
+
+html.dark .bg-neutral-50\/70 {
+    background-color: rgba(42, 56, 81, 0.55);
+}
+
+html.dark .bg-white {
+    background-color: #1c2536;
+}
+
+html.dark .auth-panel-pattern .bg-white,
+html.dark .admin-welcome-banner .welcome-logo-box {
+    background-color: #ffffff;
+}
+
+html.dark .bg-neutral-100 {
+    background-color: #253249;
+}
+
+html.dark .bg-neutral-100\/80 {
+    background-color: rgba(42, 56, 81, 0.85);
+}
+
+html.dark .bg-neutral-200 {
+    background-color: #333f55;
+}
+
+html.dark .bg-neutral-900:not(.auth-panel-pattern) {
+    background-color: #5d87ff;
+    color: #ffffff;
+}
+
+html.dark .hover\:bg-neutral-800:hover:not(.auth-panel-pattern) {
+    background-color: #4a73e8;
+}
+
+html.dark .auth-panel-pattern.bg-neutral-900 {
+    background-color: #131b29;
+    background-image:
+        radial-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 1px),
+        linear-gradient(155deg, #131b29 0%, #172238 65%, #1c2b4a 100%);
+    background-size: 20px 20px, 100% 100%;
+}
+
+html.dark .hover\:bg-neutral-50:hover,
+html.dark .hover\:bg-neutral-50\/70:hover,
+html.dark .hover\:bg-neutral-100:hover,
+html.dark .hover\:bg-neutral-100\/60:hover,
+html.dark .hover\:bg-neutral-100\/80:hover {
+    background-color: #2a3851;
+}
+
+html.dark .border-neutral-200,
+html.dark .divide-neutral-200 > :not(:last-child) {
+    border-color: #333f55;
+}
+
+html.dark .border-neutral-100,
+html.dark .divide-neutral-100 > :not(:last-child) {
+    border-color: #283449;
+}
+
+html.dark .border-neutral-300 {
+    border-color: #3e4d68;
+}
+
+html.dark .hover\:border-neutral-300:hover,
+html.dark .hover\:border-neutral-400:hover {
+    border-color: #4b5d7d;
+}
+
+html.dark .border-neutral-900,
+html.dark .focus\:border-neutral-900:focus {
+    border-color: #5d87ff;
+}
+
+html.dark .text-neutral-900 {
+    color: #ffffff;
+}
+
+html.dark .text-neutral-800 {
+    color: #e6ecf5;
+}
+
+html.dark .text-neutral-700 {
+    color: #cbd5e1;
+}
+
+html.dark .text-neutral-600,
+html.dark .text-neutral-500 {
+    color: #7c8fac;
+}
+
+html.dark .text-neutral-400 {
+    color: #647896;
+}
+
+html.dark .hover\:text-neutral-900:hover,
+html.dark .group:hover .group-hover\:text-neutral-900 {
+    color: #ffffff;
+}
+
+html.dark .hover\:text-neutral-700:hover,
+html.dark .group:hover .group-hover\:text-neutral-700 {
+    color: #e6ecf5;
+}
+
+html.dark .placeholder\:text-neutral-400::placeholder {
+    color: #647896;
+}
+
+html.dark .admin-welcome-banner {
+    background: linear-gradient(135deg, rgba(93, 135, 255, 0.16) 0%, rgba(73, 190, 255, 0.14) 100%);
+    border-color: #333f55;
+}
+
+/* Status & Accent Badges in Dark Mode */
+html.dark .bg-amber-50 {
+    background-color: rgba(246, 181, 30, 0.16);
+}
+html.dark .border-amber-200,
+html.dark .hover\:border-amber-200:hover {
+    border-color: rgba(246, 181, 30, 0.34);
+}
+html.dark .ring-amber-200\/70 {
+    --tw-ring-color: rgba(246, 181, 30, 0.32);
+}
+html.dark .text-amber-600,
+html.dark .text-amber-700,
+html.dark .text-amber-800 {
+    color: #f6b51e;
+}
+
+html.dark .bg-emerald-50 {
+    background-color: rgba(19, 222, 185, 0.15);
+}
+html.dark .border-emerald-200,
+html.dark .hover\:border-emerald-200:hover {
+    border-color: rgba(19, 222, 185, 0.34);
+}
+html.dark .ring-emerald-200\/70 {
+    --tw-ring-color: rgba(19, 222, 185, 0.3);
+}
+html.dark .text-emerald-600,
+html.dark .text-emerald-700,
+html.dark .text-emerald-800 {
+    color: #13deb9;
+}
+
+html.dark .bg-indigo-50 {
+    background-color: rgba(93, 135, 255, 0.18);
+}
+html.dark .border-indigo-200,
+html.dark .hover\:border-indigo-200:hover {
+    border-color: rgba(93, 135, 255, 0.4);
+}
+html.dark .ring-indigo-200\/70 {
+    --tw-ring-color: rgba(93, 135, 255, 0.35);
+}
+html.dark .text-indigo-600,
+html.dark .text-indigo-700 {
+    color: #8caeff;
+}
+
+html.dark .bg-rose-50,
+html.dark .bg-red-50,
+html.dark .hover\:bg-red-50:hover {
+    background-color: rgba(239, 68, 68, 0.16);
+}
+html.dark .border-rose-200,
+html.dark .hover\:border-rose-200:hover,
+html.dark .border-red-200 {
+    border-color: rgba(239, 68, 68, 0.36);
+}
+html.dark .ring-rose-200\/70 {
+    --tw-ring-color: rgba(239, 68, 68, 0.32);
+}
+html.dark .text-rose-600,
+html.dark .text-red-600,
+html.dark .text-red-700,
+html.dark .text-red-800 {
+    color: #f87171;
+}
+
+html.dark .bg-sky-50 {
+    background-color: rgba(73, 190, 255, 0.16);
+}
+html.dark .border-sky-200 {
+    border-color: rgba(73, 190, 255, 0.34);
+}
+html.dark .text-sky-600,
+html.dark .text-sky-700 {
+    color: #49beff;
+}
+
+/* Form Password Browser Reveal Cleanup */
+input[type='password']::-ms-reveal,
+input[type='password']::-ms-clear {
+    display: none;
+}
+
+.auth-panel-pattern {
+    background-image: radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px);
+    background-size: 20px 20px;
+}
+
+/* Sidebar Navigation Motion & TailwindAdmin Active Blue Accent */
+.sidebar-link {
+    position: relative;
+    transition:
+        background-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+        color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+        transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sidebar-link::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 22%;
+    bottom: 22%;
+    width: 3px;
+    border-radius: 9999px;
+    background-color: rgba(93, 135, 255, 0.45);
+    opacity: 0;
+    transform: scaleY(0.35);
+    transition:
+        transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 180ms ease,
+        background-color 180ms ease;
+}
+
+.sidebar-link:hover {
+    transform: translateX(3px);
+    color: #5d87ff;
+    background-color: rgba(93, 135, 255, 0.08);
+}
+
+.sidebar-link:hover::before {
+    opacity: 1;
+    transform: scaleY(1);
+}
+
+.sidebar-link:active {
+    transform: translateX(2px) scale(0.99);
+}
+
+.sidebar-link svg {
+    transition:
+        transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+        color 180ms ease;
+}
+
+.sidebar-link:hover svg {
+    transform: scale(1.1);
+}
+
+.sidebar-link-active {
+    background-color: rgba(93, 135, 255, 0.12);
+    color: #5d87ff;
+}
+
+.sidebar-link-active svg {
+    color: #5d87ff;
+}
+
+.sidebar-link-active::before {
+    opacity: 1;
+    transform: scaleY(1);
+    background-color: #5d87ff;
+}
+
+.sidebar-link-active:hover {
+    transform: translateX(2px);
+    background-color: rgba(93, 135, 255, 0.16);
+}
+
+html.dark .sidebar-link:hover {
+    background-color: rgba(93, 135, 255, 0.14);
+    color: #8caeff;
+}
+
+html.dark .sidebar-link-active {
+    background-color: rgba(93, 135, 255, 0.18);
+    color: #8caeff;
+}
+
+html.dark .sidebar-link-active svg {
+    color: #8caeff;
+}
+
+@media (min-width: 1024px) {
+    .sidebar-collapsed .sidebar-link:hover,
+    .sidebar-collapsed .sidebar-link-active:hover {
+        transform: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sidebar-link,
+    .sidebar-link::before,
+    .sidebar-link svg {
+        transition: none;
+    }
+
+    .sidebar-link:hover,
+    .sidebar-link:active,
+    .sidebar-link:hover svg {
+        transform: none;
+    }
+}
+
+/* PWA Standalone Safe Areas (notch/punch-hole & bottom gesture bar on ~6.78" screens) */
+@media (display-mode: standalone) {
+    .pwa-safe-top {
+        padding-top: env(safe-area-inset-top, 0px);
+    }
+
+    .pwa-safe-bottom {
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    .pwa-safe-y {
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    .pwa-header-safe {
+        padding-top: env(safe-area-inset-top, 0px);
+        height: auto;
+        min-height: calc(3.5rem + env(safe-area-inset-top, 0px));
+    }
+
+    .pwa-toast-safe {
+        bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+    }
+
+    @media (min-width: 640px) {
+        .pwa-header-safe {
+            min-height: calc(4rem + env(safe-area-inset-top, 0px));
+        }
+
+        .pwa-toast-safe {
+            bottom: auto;
+        }
+    }
+}
